@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="{{ asset('css/navbar.css') }}">
     <link rel="stylesheet" href="{{ asset('css/footer.css') }}">
     <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/searchpanel.css') }}">
 </head>
 <body>
     @include('partials.navbar')
@@ -16,44 +17,8 @@
     <div class="main-content-wrapper">
         <section class="hero-section">
             <img src="{{ asset('images/dashboard-image.png') }}" alt="Background Pesawat" class="hero-background">
-            <div class="container">
-                <div class="search-panel-hero">
-                    <div class="return-trip-switch">
-                        <div class="form-check form-switch">
-                            <input class="form-check-input" type="checkbox" id="returnTripSwitch" name="pulang_pergi" value="1" checked>
-                            <label class="form-check-label" for="returnTripSwitch"><small>Pulang-Pergi?</small></label>
-                        </div>
-                    </div>
-                    <h2 class="panel-title">Cek Tiketmu, Yuk!</h2>
-                    <form class="row g-3 align-items-end" method="GET" action="{{ route('pilihtiket') }}">
-                        <div class="col-lg col-md-6">
-                            <label for="departureCity" class="form-label visually-hidden">Dari (Kota atau Bandara)</label>
-                            <input type="text" class="form-control form-control-lg" id="departureCity" name="dari" placeholder="Dari (Kota atau Bandara)" required>
-                        </div>
-                        <div class="col-auto d-none d-md-flex align-items-center">
-                            <i class="bi bi-arrow-left-right fs-4 interchange-icon" id="swapLocationsButton" style="cursor: pointer;"></i>
-                        </div>
-                        <div class="col-lg col-md-6">
-                            <label for="arrivalCity" class="form-label visually-hidden">Ke (Kota atau Bandara)</label>
-                            <input type="text" class="form-control form-control-lg" id="arrivalCity" name="ke" placeholder="Ke (Kota atau Bandara)" required>
-                        </div>
-                        <div class="col-lg col-md-6 mt-md-0 mt-3">
-                            <label for="departureDate" class="form-label visually-hidden">Tanggal Pergi</label>
-                            <input type="text" onfocus="(this.type='date')" onblur="(this.type='text')" class="form-control form-control-lg" id="departureDate" name="tanggal_berangkat" placeholder="Tanggal Pergi" required>
-                        </div>
-                        <div class="col-lg col-md-6 mt-md-0 mt-3" id="returnDateContainer"> {{-- ID diubah --}}
-                            <label for="returnDate" class="form-label visually-hidden">Tanggal Pulang</label>
-                            <input type="text" onfocus="(this.type='date')" onblur="(this.type='text')" class="form-control form-control-lg" id="returnDate" name="tanggal_pulang" placeholder="Tanggal Pulang">
-                        </div>
-                        <div class="col-lg-auto col-md-12 mt-md-0 mt-3">
-                            <label for="promoCode" class="form-label visually-hidden">Kode Promo</label>
-                            <input type="text" class="form-control form-control-lg" id="promoCode" name="promo" placeholder="Kode Promo">
-                        </div>
-                        <div class="col-lg-auto col-md-12 mt-lg-0 mt-3">
-                            <button type="submit" class="btn btn-warning btn-lg w-100">Cari <i class="bi bi-arrow-right"></i></button>
-                        </div>
-                    </form>
-                </div>
+            <div class="container position-relative">
+                @include('components.search-panel')
             </div>
         </section>
 
@@ -214,5 +179,35 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="{{ asset('js/navbar.js') }}"></script>
     <script src="{{ asset('js/searchpanel.js') }}"></script>
+    <script>
+        function adjustHeroSpacing() {
+            const panel = document.querySelector('.search-panel-hero');
+            const hero = document.querySelector('.hero-section');
+            const firstContent = document.querySelector('.content-section'); // cuma section pertama (promo tergacor)
+
+            if (!panel || !hero || !firstContent) return;
+
+            const rect = panel.getBoundingClientRect();
+            const panelHeight = rect.height;
+
+            // Tambahkan sedikit extra gap biar gak nempel (20-40px)
+            const spacing = Math.ceil(panelHeight + 40);
+
+            if (window.innerWidth <= 992) {
+            // di mobile/tablet → beri margin top di section pertama
+            firstContent.style.marginTop = spacing + 'px';
+            } else {
+            // di desktop → reset biar pake CSS bawaan
+            firstContent.style.marginTop = '';
+            }
+        }
+
+        window.addEventListener('load', adjustHeroSpacing);
+        window.addEventListener('resize', function() {
+            clearTimeout(window.__heroSpacingTimer);
+            window.__heroSpacingTimer = setTimeout(adjustHeroSpacing, 120);
+        });
+    </script>
+
 </body>
 </html>
